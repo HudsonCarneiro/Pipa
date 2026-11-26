@@ -1,0 +1,172 @@
+# 🪁 Pipa
+
+> Mini CRM inspirado no Salesforce, com API REST e interface gráfica, para gerenciar leads, contas, contatos e oportunidades de venda em um funil (pipeline).
+
+**Status:**  em desenvolvimento
+
+---
+
+## Sobre o projeto
+
+O **Pipa** é um projeto de portfólio que reproduz, em escala reduzida, os conceitos centrais de um CRM como o Salesforce: captar leads, qualificá-los, convertê-los em conta, contato e oportunidade, e acompanhar cada negócio ao longo de um funil de vendas.
+
+O projeto é composto por:
+
+- **API REST** (Node.js + Express + Sequelize) com autenticação e controle de perfis.
+- **Interface gráfica** (React) com dashboard, listagens e um kanban de oportunidades.
+
+## Funcionalidades planejadas
+
+- Autenticação com JWT e perfis de acesso (`admin` e `vendedor`)
+- Cadastro e gestão de **Leads**, **Contas**, **Contatos** e **Oportunidades**
+- **Conversão de Lead**: cria Conta, Contato e Oportunidade em uma única transação
+- **Funil em kanban**: mover oportunidades entre estágios por arrastar e soltar
+- **Atividades**: tarefas, ligações, reuniões e notas vinculadas aos registros
+- **Produtos** associados às oportunidades (itens, quantidade e valor)
+- **Dashboard** com indicadores: valor no funil, taxa de conversão, leads por origem
+- Listagens com paginação, filtros e busca
+
+## Tecnologias
+
+| Camada | Tecnologias |
+|---|---|
+| Back-end | Node.js, Express, Sequelize, MySQL (via XAMPP), JWT, bcryptjs, dotenv, cors |
+| Front-end | React |
+| Ferramentas | Git/GitHub, Postman |
+
+## Modelo de dados
+
+```
+User 1─N Lead
+User 1─N Opportunity
+Account 1─N Contact
+Account 1─N Opportunity
+Contact 1─N Opportunity (contato principal)
+PipelineStage 1─N Opportunity
+Lead / Contact / Opportunity 1─N Activity
+Opportunity N─N Product (via OpportunityItem)
+```
+
+| Model | Campos principais |
+|---|---|
+| **User** | name, email, password, role |
+| **Lead** | name, email, phone, company, source, status, userId |
+| **Account** | name, cnpj, industry, website, phone, city, state, userId |
+| **Contact** | name, email, phone, position, accountId |
+| **PipelineStage** | name, order, probability, isWon, isLost |
+| **Opportunity** | title, amount, expectedCloseDate, accountId, contactId, stageId, userId |
+| **Activity** | type, subject, description, dueDate, done, userId, leadId, contactId, opportunityId |
+| **Product** | name, price, sku |
+| **OpportunityItem** | opportunityId, productId, quantity, unitPrice |
+
+## Endpoints da API
+
+| Recurso | Rotas |
+|---|---|
+| Autenticação | `POST /auth/register`, `POST /auth/login`, `GET /auth/me` |
+| Usuários | CRUD em `/users` (admin) |
+| Leads | CRUD em `/leads`, `POST /leads/:id/convert` |
+| Contas | CRUD em `/accounts`, `GET /accounts/:id/contacts` |
+| Contatos | CRUD em `/contacts` |
+| Estágios | CRUD em `/stages` |
+| Oportunidades | CRUD em `/opportunities`, `PATCH /opportunities/:id/stage`, `POST /opportunities/:id/items` |
+| Atividades | CRUD em `/activities`, `PATCH /activities/:id/done` |
+| Dashboard | `GET /dashboard/summary` |
+
+Exemplo de listagem com filtros: `GET /leads?page=1&status=novo&q=maria`
+
+## Estrutura de pastas
+
+```
+pipa/
+├── config/
+│   └── database.js
+├── controllers/
+│   ├── authController.js
+│   ├── userController.js
+│   ├── leadController.js
+│   ├── accountController.js
+│   ├── contactController.js
+│   ├── opportunityController.js
+│   ├── pipelineStageController.js
+│   ├── activityController.js
+│   ├── productController.js
+│   └── dashboardController.js
+├── middlewares/
+│   ├── authMiddleware.js
+│   └── roleMiddleware.js
+├── models/
+│   ├── index.js
+│   ├── User.js
+│   ├── Lead.js
+│   ├── Account.js
+│   ├── Contact.js
+│   ├── Opportunity.js
+│   ├── PipelineStage.js
+│   ├── Activity.js
+│   ├── Product.js
+│   └── OpportunityItem.js
+├── routes/
+│   └── (uma rota para cada controller)
+├── .env
+├── index.js
+└── package.json
+```
+
+## Como executar
+
+### Pré-requisitos
+
+- [Node.js](https://nodejs.org/)
+- [XAMPP](https://www.apachefriends.org/) com o módulo **MySQL** ativo
+
+### Passo a passo
+
+1. Clone o repositório e instale as dependências:
+
+   ```bash
+   git clone <url-do-repositorio>
+   cd pipa
+   yarn install
+   ```
+
+2. No painel do XAMPP, inicie o **MySQL** e crie o banco de dados pelo phpMyAdmin:
+
+   ```sql
+   CREATE DATABASE pipa;
+   ```
+
+3. Crie o arquivo `.env` na raiz do projeto:
+
+   ```env
+   DB_HOST=localhost
+   DB_PORT=3306
+   DB_NAME=pipa
+   DB_USER=root
+   DB_PASS=
+   JWT_SECRET=troque-por-um-segredo-seguro
+   PORT=3000
+   ```
+
+4. Inicie a API:
+
+   ```bash
+   node index.js
+   ```
+
+   As tabelas são criadas automaticamente pelo Sequelize durante o desenvolvimento.
+
+## Roadmap
+
+- [ ] **Fase 1:** configuração do banco (XAMPP), models e associações
+- [ ] **Fase 2:** autenticação (JWT + bcrypt) e middlewares de perfil
+- [ ] **Fase 3:** CRUD de Leads, Contas e Contatos
+- [ ] **Fase 4:** estágios do funil, Oportunidades e conversão de Lead
+- [ ] **Fase 5:** Atividades e Dashboard
+- [ ] **Fase 6:** interface React (login, listagens, kanban e dashboard)
+- [ ] **Fase 7:** acabamento (Docker Compose, documentação Swagger, testes e prints no README)
+
+## Autor
+
+**Hudson Carneiro Bessa**
+Tecnólogo em Análise e Desenvolvimento de Sistemas
