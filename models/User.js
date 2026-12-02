@@ -1,40 +1,46 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/database');
 
+const USER_ROLES = ['ADMIN', 'VENDEDOR'];
+
 const User = sequelize.define('User', {
   name: {
-      type: DataTypes.STRING,
-      allowNull: false
+    type: DataTypes.STRING(120),
+    allowNull: false,
+    validate: { notEmpty: true }
   },
   email: {
-      type: DataTypes.STRING,
-      unique: true,
-      allowNull: false
+    type: DataTypes.STRING(150),
+    allowNull: false,
+    validate: { isEmail: true }
   },
-  cpf: {
-    type: DataTypes.STRING
+  password: {
+    type: DataTypes.STRING(255),
+    allowNull: false,
+    validate: { notEmpty: true }
   },
-  phone: {
-    type: DataTypes.STRING
-  },
-  cep: {
-    type: DataTypes.STRING
-  },
-  rua: {
-    type: DataTypes.STRING
-  },
-  number: {
-    type: DataTypes.STRING
-  },
-  bairro: {
-    type: DataTypes.STRING
-  },
-  cidade: {
-    type: DataTypes.STRING
-  },
-  uf: {
-    type: DataTypes.STRING
-  },
+  role: {
+    type: DataTypes.ENUM(...USER_ROLES),
+    allowNull: false,
+    defaultValue: 'VENDEDOR'
+  }
+}, {
+  tableName: 'users',
+  indexes: [
+    { unique: true, fields: ['email'], name: 'users_email_unique' }
+  ],
+  defaultScope: {
+    attributes: { exclude: ['password'] }
+  }
 });
+
+User.ROLES = USER_ROLES;
+
+User.associate = (models) => {
+  User.hasMany(models.Lead, {
+    foreignKey: 'userId',
+    as: 'leads'
+  });
+};
 
 module.exports = User;
